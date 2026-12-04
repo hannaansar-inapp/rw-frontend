@@ -1,6 +1,7 @@
 import ArticleMeta from './ArticleMeta';
 import CommentContainer from './CommentContainer';
 import React from 'react';
+import SaveToggle from '../SaveToggle';
 import agent from '../../agent';
 import { connect } from 'react-redux';
 import marked from 'marked';
@@ -79,6 +80,7 @@ class Article extends React.Component {
           <hr />
 
           <div className="article-actions">
+            <SaveToggle article={this.props.article} />
           </div>
 
           <div className="row">
