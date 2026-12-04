@@ -1,6 +1,8 @@
 import {
   READING_LIST_ADDED,
   READING_LIST_REMOVED,
+  READING_LIST_PAGE_LOADED,
+  READING_LIST_PAGE_UNLOADED,
   ARTICLE_PAGE_UNLOADED,
   HOME_PAGE_UNLOADED,
   SET_PAGE
@@ -10,11 +12,30 @@ const defaultState = {
   articles: [],
   articlesCount: 0,
   currentPage: 0,
-  announcement: ''
+  announcement: '',
+  loading: false,
+  errors: null
 };
 
 export default (state = defaultState, action) => {
   switch (action.type) {
+    case READING_LIST_PAGE_LOADED:
+      // On error, surface error and set loading false
+      if (action.error) {
+        return {
+          ...state,
+          loading: false,
+          errors: action.payload
+        };
+      }
+      // On success, populate from SET_PAGE action (promise middleware handles this)
+      return {
+        ...state,
+        loading: true,
+        errors: null
+      };
+    case READING_LIST_PAGE_UNLOADED:
+      return defaultState;
     case READING_LIST_ADDED:
       // On error, leave state unchanged and surface error
       if (action.error) {
@@ -61,7 +82,8 @@ export default (state = defaultState, action) => {
         ...state,
         articles: action.payload.articles,
         articlesCount: action.payload.articlesCount,
-        currentPage: action.page
+        currentPage: action.page,
+        loading: false
       };
     case ARTICLE_PAGE_UNLOADED:
     case HOME_PAGE_UNLOADED:

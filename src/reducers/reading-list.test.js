@@ -2,6 +2,8 @@ import readingList from './reading-list';
 import {
   READING_LIST_ADDED,
   READING_LIST_REMOVED,
+  READING_LIST_PAGE_LOADED,
+  READING_LIST_PAGE_UNLOADED,
   SET_PAGE,
   ARTICLE_PAGE_UNLOADED,
   HOME_PAGE_UNLOADED
@@ -12,7 +14,9 @@ describe('reading-list reducer', () => {
     articles: [],
     articlesCount: 0,
     currentPage: 0,
-    announcement: ''
+    announcement: '',
+    loading: false,
+    errors: null
   };
 
   const sampleArticle = {
@@ -31,7 +35,9 @@ describe('reading-list reducer', () => {
       articles: [sampleArticle],
       articlesCount: 1,
       currentPage: 3,
-      announcement: 'Saved'
+      announcement: 'Saved',
+      loading: true,
+      errors: { message: 'Error' }
     };
     expect(readingList(state, { type: ARTICLE_PAGE_UNLOADED })).toEqual(defaultState);
   });
@@ -41,9 +47,47 @@ describe('reading-list reducer', () => {
       articles: [sampleArticle],
       articlesCount: 1,
       currentPage: 3,
-      announcement: 'Saved'
+      announcement: 'Saved',
+      loading: true,
+      errors: { message: 'Error' }
     };
     expect(readingList(state, { type: HOME_PAGE_UNLOADED })).toEqual(defaultState);
+  });
+
+  it('returns default state on READING_LIST_PAGE_UNLOADED', () => {
+    const state = {
+      articles: [sampleArticle],
+      articlesCount: 1,
+      currentPage: 2,
+      announcement: 'Saved',
+      loading: true,
+      errors: { message: 'Error' }
+    };
+    expect(readingList(state, { type: READING_LIST_PAGE_UNLOADED })).toEqual(defaultState);
+  });
+
+  it('sets loading true on READING_LIST_PAGE_LOADED', () => {
+    const state = { ...defaultState };
+    const action = {
+      type: READING_LIST_PAGE_LOADED,
+      payload: Promise.resolve({ articles: [sampleArticle], articlesCount: 1 })
+    };
+    const result = readingList(state, action);
+    expect(result.loading).toBe(true);
+    expect(result.errors).toBeNull();
+  });
+
+  it('sets error and loading false on READING_LIST_PAGE_LOADED error', () => {
+    const state = { ...defaultState, loading: true };
+    const errorPayload = { message: 'Failed to load' };
+    const action = {
+      type: READING_LIST_PAGE_LOADED,
+      error: true,
+      payload: errorPayload
+    };
+    const result = readingList(state, action);
+    expect(result.loading).toBe(false);
+    expect(result.errors).toEqual(errorPayload);
   });
 
   it('adds an article on READING_LIST_ADDED', () => {
@@ -64,7 +108,9 @@ describe('reading-list reducer', () => {
       articles: [sampleArticle],
       articlesCount: 1,
       currentPage: 0,
-      announcement: ''
+      announcement: '',
+      loading: false,
+      errors: null
     };
     const action = {
       type: READING_LIST_ADDED,
@@ -81,7 +127,9 @@ describe('reading-list reducer', () => {
       articles: [],
       articlesCount: 0,
       currentPage: 0,
-      announcement: 'Saving...'
+      announcement: 'Saving...',
+      loading: false,
+      errors: null
     };
     const action = {
       type: READING_LIST_ADDED,
@@ -98,7 +146,9 @@ describe('reading-list reducer', () => {
       articles: [sampleArticle],
       articlesCount: 1,
       currentPage: 0,
-      announcement: ''
+      announcement: '',
+      loading: false,
+      errors: null
     };
     const action = {
       type: READING_LIST_REMOVED,
@@ -115,7 +165,9 @@ describe('reading-list reducer', () => {
       articles: [sampleArticle],
       articlesCount: 1,
       currentPage: 0,
-      announcement: 'Removing...'
+      announcement: 'Removing...',
+      loading: false,
+      errors: null
     };
     const action = {
       type: READING_LIST_REMOVED,
@@ -132,7 +184,9 @@ describe('reading-list reducer', () => {
       articles: [sampleArticle],
       articlesCount: 1,
       currentPage: 0,
-      announcement: ''
+      announcement: '',
+      loading: false,
+      errors: null
     };
     const action = {
       type: READING_LIST_REMOVED,
@@ -155,5 +209,6 @@ describe('reading-list reducer', () => {
     expect(result.articles).toHaveLength(1);
     expect(result.articlesCount).toBe(1);
     expect(result.currentPage).toBe(1);
+    expect(result.loading).toBe(false);
   });
 });
