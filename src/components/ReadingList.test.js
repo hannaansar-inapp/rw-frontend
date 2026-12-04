@@ -174,4 +174,61 @@ describe('ReadingList component', () => {
 
     expect(container.textContent).toContain('sign in');
   });
+
+  it('updates count line when article is removed (in-place removal)', () => {
+    const store = createMockStore({
+      articleList: { articles: [], articlesCount: 0, currentPage: 0, tagList: [] },
+      readingList: { articles: [], articlesCount: 0, currentPage: 0, announcement: '', loading: false, errors: null },
+      common: { currentUser: { username: 'testuser', email: 'test@example.com', token: 'test-token' } }
+    });
+
+    const onSetPage = jest.fn();
+    const onRedirect = jest.fn();
+
+    const props = {
+      ...mockProps,
+      articles: [
+        { ...mockArticle, slug: 'article-1', title: 'Article 1' },
+        { ...mockArticle, slug: 'article-2', title: 'Article 2' },
+        { ...mockArticle, slug: 'article-3', title: 'Article 3' }
+      ],
+      articlesCount: 3,
+      loading: false,
+      onSetPage,
+      onRedirect
+    };
+
+    ReactDOM.render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <ReadingList {...props} />
+        </MemoryRouter>
+      </Provider>,
+      container
+    );
+
+    expect(container.textContent).toContain('3 saved articles');
+
+    // Simulate removal: the component re-renders with updated props
+    const updatedProps = {
+      ...props,
+      articles: [
+        { ...mockArticle, slug: 'article-1', title: 'Article 1' },
+        { ...mockArticle, slug: 'article-2', title: 'Article 2' }
+      ],
+      articlesCount: 2
+    };
+
+    ReactDOM.render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <ReadingList {...updatedProps} />
+        </MemoryRouter>
+      </Provider>,
+      container
+    );
+
+    expect(container.textContent).toContain('2 saved articles');
+    expect(container.textContent).not.toContain('Article 3');
+  });
 });
