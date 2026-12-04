@@ -1,4 +1,5 @@
 import ArticleActions from './ArticleActions';
+import SaveToggle from '../SaveToggle';
 import { Link } from 'react-router-dom';
 import React from 'react';
 
@@ -19,6 +20,7 @@ const ArticleMeta = props => {
         </span>
       </div>
 
+      <SaveToggle article={article} />
       <ArticleActions canModify={props.canModify} article={article} />
     </div>
   );
