@@ -60,6 +60,12 @@ const Articles = {
     requests.get('/articles/feed?limit=10&offset=0'),
   get: slug =>
     requests.get(`/articles/${slug}`),
+  addToReadingList: slug =>
+    requests.post(`/articles/${slug}/reading-list`),
+  removeFromReadingList: slug =>
+    requests.del(`/articles/${slug}/reading-list`),
+  readingList: page =>
+    requests.get(`/articles/reading-list?${limit(10, page)}`),
   unfavorite: slug =>
     requests.del(`/articles/${slug}/favorite`),
   update: article =>
