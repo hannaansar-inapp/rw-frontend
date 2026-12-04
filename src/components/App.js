@@ -1,5 +1,6 @@
 import agent from '../agent';
 import Header from './Header';
+import LiveRegionAnnouncer from './LiveRegionAnnouncer';
 import React from 'react';
 import { connect } from 'react-redux';
 import { APP_LOAD, REDIRECT } from '../constants/actionTypes';
@@ -55,7 +56,7 @@ class App extends React.Component {
           <Header
             appName={this.props.appName}
             currentUser={this.props.currentUser} />
-            <Switch>
+          <Switch>
             <Route exact path="/" component={Home}/>
             <Route path="/login" component={Login} />
             <Route path="/register" component={Register} />
@@ -65,7 +66,8 @@ class App extends React.Component {
             <Route path="/settings" component={Settings} />
             <Route path="/@:username/favorites" component={ProfileFavorites} />
             <Route path="/@:username" component={Profile} />
-            </Switch>
+          </Switch>
+          <LiveRegionAnnouncer />
         </div>
       );
     }
@@ -74,6 +76,7 @@ class App extends React.Component {
         <Header
           appName={this.props.appName}
           currentUser={this.props.currentUser} />
+        <LiveRegionAnnouncer />
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import ReadingListLink from './ReadingListLink';
 
 const LoggedOutView = props => {
   if (!props.currentUser) {
@@ -46,6 +47,8 @@ const LoggedInView = props => {
             <i className="ion-compose"></i>&nbsp;New Post
           </Link>
         </li>
+
+        <ReadingListLink />
 
         <li className="nav-item">
           <Link to="/settings" className="nav-link">

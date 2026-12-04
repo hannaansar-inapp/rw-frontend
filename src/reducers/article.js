@@ -2,7 +2,9 @@ import {
   ARTICLE_PAGE_LOADED,
   ARTICLE_PAGE_UNLOADED,
   ADD_COMMENT,
-  DELETE_COMMENT
+  DELETE_COMMENT,
+  READING_LIST_ADDED,
+  READING_LIST_REMOVED
 } from '../constants/actionTypes';
 
 export default (state = {}, action) => {
@@ -29,6 +31,46 @@ export default (state = {}, action) => {
         ...state,
         comments: state.comments.filter(comment => comment.id !== commentId)
       };
+    case READING_LIST_ADDED:
+      if (action.error) {
+        // Error: leave state unchanged, surface error
+        return {
+          ...state,
+          error: action.payload.errors
+        };
+      }
+      // Success: update inReadingList in place
+      const addedSlug = action.payload && action.payload.article && action.payload.article.slug;
+      if (state.article && state.article.slug === addedSlug) {
+        return {
+          ...state,
+          article: {
+            ...state.article,
+            inReadingList: true
+          }
+        };
+      }
+      return state;
+    case READING_LIST_REMOVED:
+      if (action.error) {
+        // Error: leave state unchanged, surface error
+        return {
+          ...state,
+          error: action.payload.errors
+        };
+      }
+      // Success: update inReadingList in place
+      const removedSlug = action.payload && action.payload.slug;
+      if (state.article && state.article.slug === removedSlug) {
+        return {
+          ...state,
+          article: {
+            ...state.article,
+            inReadingList: false
+          }
+        };
+      }
+      return state;
     default:
       return state;
   }

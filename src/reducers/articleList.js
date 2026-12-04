@@ -1,6 +1,8 @@
 import {
   ARTICLE_FAVORITED,
   ARTICLE_UNFAVORITED,
+  READING_LIST_ADDED,
+  READING_LIST_REMOVED,
   SET_PAGE,
   APPLY_TAG_FILTER,
   HOME_PAGE_LOADED,
@@ -24,6 +26,42 @@ export default (state = {}, action) => {
               ...article,
               favorited: action.payload.article.favorited,
               favoritesCount: action.payload.article.favoritesCount
+            };
+          }
+          return article;
+        })
+      };
+    case READING_LIST_ADDED:
+      if (action.error) {
+        // Error: leave state unchanged, surface error through existing error state
+        return state;
+      }
+      return {
+        ...state,
+        articles: state.articles.map(article => {
+          const actionSlug = action.payload && action.payload.article && action.payload.article.slug;
+          if (article.slug === actionSlug) {
+            return {
+              ...article,
+              inReadingList: true
+            };
+          }
+          return article;
+        })
+      };
+    case READING_LIST_REMOVED:
+      if (action.error) {
+        // Error: leave state unchanged, surface error through existing error state
+        return state;
+      }
+      return {
+        ...state,
+        articles: state.articles.map(article => {
+          const actionSlug = action.payload && action.payload.slug;
+          if (article.slug === actionSlug) {
+            return {
+              ...article,
+              inReadingList: false
             };
           }
           return article;
