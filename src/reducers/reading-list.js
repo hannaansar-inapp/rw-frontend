@@ -28,10 +28,21 @@ export default (state = defaultState, action) => {
           errors: action.payload
         };
       }
-      // On success, populate from SET_PAGE action (promise middleware handles this)
+      // On initial dispatch (action.payload is a Promise), set loading true
+      if (action.payload && typeof action.payload.then === 'function') {
+        return {
+          ...state,
+          loading: true,
+          errors: null
+        };
+      }
+      // On resolved dispatch (action.payload has articles), populate state
       return {
         ...state,
-        loading: true,
+        articles: action.payload.articles,
+        articlesCount: action.payload.articlesCount,
+        currentPage: 0,
+        loading: false,
         errors: null
       };
     case READING_LIST_PAGE_UNLOADED:
